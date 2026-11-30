@@ -1,5 +1,98 @@
 # CMP Architecture Overview
 
+## Domain Model (MVP)
+
+```mermaid
+erDiagram
+    Campaign ||--o{ LineItem : contains
+    Campaign ||--o{ Creative : owns
+    Creative ||--|{ Asset : "has renditions"
+    LineItem }o--o{ Placement : "books (MVP: many)"
+    LineItem }o--o{ Creative : "may specify (MVP: optional)"
+    LineItem ||--|{ TargetingRules : "targets (OR across sets)"
+    TargetingRules ||--|{ Rule : contains
+    Placement ||--|{ Format : accepts
+
+    Campaign {
+        string campaignRef PK
+        string name
+        decimal budget
+        string budgetType "CPM, CPC, fixed"
+        string pacing "ASAP or even"
+        date startDate
+        date endDate
+        string status "Draft, Live, Paused, Archived"
+    }
+
+    LineItem {
+        string lineItemRef PK
+        string campaignRef FK
+        string status
+    }
+
+    Creative {
+        string creativeRef PK
+        string campaignRef FK
+        string renderingType "image (steel thread)"
+        string destinationUrl
+        boolean active
+    }
+
+    Asset {
+        string assetRef PK
+        string creativeRef FK
+        string role "primary"
+        string url "CDN content-hashed URL"
+        string mimeType
+        int widthPx
+        int heightPx
+    }
+
+    Placement {
+        string placementRef PK
+        string name "e.g. home-banner"
+        string status
+        int slotCount
+    }
+
+    Format {
+        string formatRef PK
+        string placementRef FK
+        string type "image, video, native"
+        int nominalWidthPx
+        int nominalHeightPx
+    }
+
+    TargetingRules {
+        string targetingRulesRef PK
+        string lineItemRef FK
+        string name "e.g. london_sportswear_shoppers"
+    }
+
+    Rule {
+        string targetingRulesRef FK
+        string kind "attribute or audience"
+        string key "e.g. age_group, region"
+        string operator "IN, NOT_IN"
+        string values "e.g. 25-34, 35-44"
+    }
+
+    Customer {
+        string customerRef PK
+        string attributes "age_group, gender, region, ..."
+        string audiences "interested_adidas, nike_fans, ..."
+    }
+```
+
+**Notes:**
+- LineItem to Placement is many-to-many in the MVP model (deferred from steel thread, where it's one-to-one).
+- LineItem to Creative is optional in the MVP model: if unspecified, the line item serves any campaign creative whose format fits the placement. If specified, narrows to the listed creatives only.
+- TargetingRules contains Rule entries combined with AND. IN/NOT_IN operators on attribute values and audience memberships.
+- Customer is owned by the Data team (separate DynamoDB table, not in campaign-service's SQL DB). Shown here for completeness.
+- The "kind" distinction on Rule (attribute vs audience) is noted as artificial per Finding 1; both are attributes on the customer record.
+
+---
+
 **Key:** Blue = services, Yellow = data stores, Purple = external actors, Green = reporting pipeline
 
 ```mermaid
