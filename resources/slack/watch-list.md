@@ -11,7 +11,6 @@
 | #support-merchant | C03NXR62HQ8 |
 | #merchant-collab | C03P6E95QV7 |
 | #merchant-domain | C03LG2SV90S |
-| #ai-agentic-coding | C08G96EBYR0 |
 | #sponsored-search-delivery | C0BJBDS1ATF |
 | #intelligent-commerce | C0A14ABML75 |
 | #eng-management-weekly-reports | C0AMM1E3CQ3 |
@@ -26,5 +25,4 @@
 | #cmp-engineering | C0A9H4JPWP8 |
 | #future-search-architecture | C0BKMN8S64R |
 | #grafana-poc-internal | C0C9ZHJAFB2 |
-| #temp-tech-blackfriday-prep | C07USAH3PDL |
 | #recruitment-engineering-devops | C0CHABFQJPN |
